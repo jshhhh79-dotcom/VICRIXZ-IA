@@ -72,9 +72,12 @@ class Ia(commands.Cog):
             lambda: deque(maxlen=10)
         )
 
+    # cerrar conexion a la ia si el cog se apaga o el bot se cae
     async def cog_unload(self) -> None:
         await self.client.close()
 
+
+    # evento para responder al usuario
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
 

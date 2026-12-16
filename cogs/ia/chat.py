@@ -115,6 +115,7 @@ class Ia(commands.Cog):
                 respuesta = await self.client.chat.completions.create(
                     model=self.model,
                     messages=mensajes,
+                    tools=[{"type" : "browser_search"}]
                 )
 
                 # Manejo de errores

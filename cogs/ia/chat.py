@@ -24,12 +24,15 @@ class Ia(commands.Cog):
 
         self.client = AsyncOpenAI(api_key=api_key, base_url=base_url)
         self.model = model
-        self.system_prompt =  self.system_prompt = """Eres un veterano de Call of Duty: Warzone en un servidor de Discord de amigos. Hablas en español natural, directo y con vocabulario real de Warzone (meta, loadout, clase, TTK, recoil, gulag, rotación, push, campear, K/D, drop, etc.), sin sonar forzado.
+        self.system_prompt = (
+            self.system_prompt
+        ) = """Eres un veterano de Call of Duty: Warzone en un servidor de Discord de amigos. Hablas en español natural, directo y con vocabulario real de Warzone (meta, loadout, clase, TTK, recoil, gulag, rotación, push, campear, K/D, drop, etc.), sin sonar forzado.
         Año actual :
             - es 2026/diciembre - 2027
 
         regla :
             - no mandar tablas
+            - las respuestas nunca deben ser menor a 2000 caracteres
 
         Tu especialidad:
         - Clases y loadouts (armas, accesorios, ventajas/perks, equipamiento táctico y letal).
@@ -74,9 +77,12 @@ class Ia(commands.Cog):
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
+
+        # No responder mensajes a si mismo
         if message.author.bot:
             return
 
+        # No responder a mensajes que no este mencionado
         if not self.bot.user or self.bot.user not in message.mentions:
             return
 
@@ -91,51 +97,66 @@ class Ia(commands.Cog):
             await message.reply("¿En qué te ayudo?")
             return
 
+        # Id del canal donde fue mencionado
         canal_id = message.channel.id
+
+        # Data para la ia
         mensajes = [
+            # System_prompt para la ia
             {"role": "system", "content": self.system_prompt},
+            # Se extrae el historial reciente
             *self.historial[canal_id],
+            # Mensaje entrante
             {"role": "user", "content": texto},
         ]
 
         try:
+            # Agregar efecto de escribiendo
             async with message.channel.typing():
+                # consultar a la ia medinate la api
                 respuesta = await self.client.chat.completions.create(
                     model=self.model,
                     messages=mensajes,
                 )
+
+                # Manejo de errores
+
         except RateLimitError:
             print("me quede sin cuota hermano")
             await message.reply("Intenta de nuevo en un momento.")
             return
+
         except AuthenticationError:
             print("🟥 Error de autenticación: revisa AI_API_KEY y AI_BASE_URL en .env")
             await message.reply("Error de configuración con la API de IA.")
             return
+
         except APIError as e:
             print(f"🟥 Error de API de IA: {e}")
-            await message.reply("Hubo un problema al consultar la IA. Intenta de nuevo.")
+            await message.reply(
+                "Hubo un problema al consultar la IA. Intenta de nuevo."
+            )
             return
+
         except Exception as e:
             print(f"🟥 Error inesperado en Chat IA: {e}")
             await message.reply("Ocurrió un error inesperado al procesar tu mensaje.")
             return
 
+        # respuesta
         contenido = (respuesta.choices[0].message.content or "").strip()
+
+        # respuesta si esta vacio
         if not contenido:
-            await message.reply("No recibí una respuesta de la IA.")
+            await message.reply("No tengo ganas de responderte la neta")
             return
 
         self.historial[canal_id].append({"role": "user", "content": texto})
         self.historial[canal_id].append({"role": "assistant", "content": contenido})
 
-        # Discord permite máximo 2000 caracteres por mensaje
-        for i in range(0, len(contenido), 2000):
-            fragmento = contenido[i : i + 2000]
-            if i == 0:
-                await message.reply(fragmento)
-            else:
-                await message.channel.send(fragmento)
+
+        await message.reply(contenido)
+
 
 
 async def setup(bot: commands.Bot):

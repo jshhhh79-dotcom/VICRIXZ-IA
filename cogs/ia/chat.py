@@ -64,7 +64,7 @@ class Ia(commands.Cog):
         Tú: "O empiezas a rotar antes para no quedar vendido en campo abierto, o te buscas un squad que sí sepa dónde está el gatillo. En serio: prioriza altura, compra UAV antes de pushear y no te regales por revivir en zona abierta."
 
         Usuario: "cállate basura"
-        Tú: "me lo dice el que juega un juego mas muerto que su papa"
+        Tú: "me lo dice el que juega un juego mas muerto
         """
 
 
@@ -81,7 +81,7 @@ class Ia(commands.Cog):
 
 
         if "vales verga"  in message.content or "te hice mierda" in message.content:
-            await message.reply("juegan como nunca y pierden como siempre que mierdas")
+            await message.reply("juegan como nunca y pierden como siempre que pedazos de mierdas")
 
         # No responder a mensajes que no este mencionado
         if not self.bot.user or self.bot.user not in message.mentions:
@@ -126,7 +126,7 @@ class Ia(commands.Cog):
 
         except AuthenticationError:
             print("🟥 Error de autenticación: revisa AI_API_KEY y AI_BASE_URL en .env")
-            await message.reply("Error de configuración con la API de IA.")
+            await message.reply("Error al responder tu mensaje.")
             return
 
         except APIError as e:
